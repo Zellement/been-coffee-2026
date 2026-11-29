@@ -29,19 +29,38 @@
 </template>
 
 <script setup lang="ts">
+const baseMedia: string[] = Array.from({ length: 34 }, (_: unknown, i: number): string => {
+  switch (i) {
+    case 1:
+      return '/media/gallery/gallery2.mp4'
+    case 10:
+      return '/media/gallery/gallery11.mp4'
+    case 18:
+      return '/media/gallery/gallery19.mp4'
+    default:
+      return `/media/gallery/gallery${i + 1}.jpg`
+  }
+})
+
+// Final positions for the Long Eaton photos, chosen so each lands on a large
+// tile and the videos stay on large tiles.
+const longEatonMedia: [number, string][] = [
+  [4, '/media/locations/long-eaton/02.jpg'],
+  [8, '/media/locations/long-eaton/03.jpg'],
+  [10, '/media/locations/long-eaton/04.jpg'],
+  [15, '/media/locations/long-eaton/05.jpg'],
+  [18, '/media/locations/long-eaton/06.jpg'],
+]
+
 const media = ref(
-  Array.from({ length: 34 }, (_, i) => {
-    switch (i) {
-      case 1:
-        return '/media/gallery/gallery2.mp4'
-      case 10:
-        return '/media/gallery/gallery11.mp4'
-      case 18:
-        return '/media/gallery/gallery19.mp4'
-      default:
-        return `/media/gallery/gallery${i + 1}.jpg`
-    }
-  })
+  longEatonMedia.reduce(
+    (items: string[], [index, src]: [number, string]): string[] => [
+      ...items.slice(0, index),
+      src,
+      ...items.slice(index),
+    ],
+    baseMedia
+  )
 )
 
 const getMosaicClass = (index: number) => {
@@ -80,6 +99,11 @@ const getMosaicClass = (index: number) => {
     31: 'sm:row-span-2 sm:col-span-2 col-span-full',
     32: 'sm:row-span-2 sm:col-span-3 col-span-full',
     33: 'sm:row-span-1 sm:col-span-3 col-span-full',
+    34: 'sm:row-span-1 sm:col-span-3 col-span-full',
+    35: 'sm:row-span-2 sm:col-span-2 col-span-full',
+    36: 'sm:row-span-2 sm:col-span-2 col-span-full',
+    37: 'sm:row-span-1 sm:col-span-2 col-span-full',
+    38: 'sm:row-span-1 sm:col-span-2 col-span-full',
   }
   return classes[index % Object.keys(classes).length]
 }
