@@ -39,7 +39,9 @@
           :ui="{
             item: 'basis-full',
           }"
+          arrows
           loop
+          dots
           :items="imagery"
         >
           <div
@@ -198,8 +200,36 @@ const data: TimelineItem[] = [
 
 const imagery: ImageryItem[] = [
   {
+    src: '/media/locations/long-eaton/02.jpg',
+    alt: 'Outside the Long Eaton shop at night',
+  },
+  {
     src: '/media/locations/long-eaton/01.jpg',
-    alt: 'Outside Long Eaton shop',
+    alt: 'Coffee counter and Been Coffee sign inside the Long Eaton shop',
+  },
+  {
+    src: '/media/locations/long-eaton/03.jpg',
+    alt: 'Latte with leaf latte art',
+  },
+  {
+    src: '/media/locations/long-eaton/04.jpg',
+    alt: 'Counter and seating inside the Long Eaton shop',
+  },
+  {
+    src: '/media/locations/long-eaton/05.jpg',
+    alt: 'Illuminated Been Coffee sign outside the Long Eaton shop',
+  },
+  {
+    src: '/media/locations/long-eaton/06.jpg',
+    alt: 'Window bar seating inside the Long Eaton shop',
+  },
+  {
+    src: '/media/locations/long-eaton/07.jpg',
+    alt: 'Tables and sofas inside the Long Eaton shop',
+  },
+  {
+    src: '/media/locations/long-eaton/08.jpg',
+    alt: 'Outside the Long Eaton shop',
   },
 ]
 
