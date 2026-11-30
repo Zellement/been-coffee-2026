@@ -1,4 +1,4 @@
-import type { MenuItemFont, MenuPage, MenuPromo, MenuSection } from '~/types/menu'
+import type { MenuItemFont, MenuMedia, MenuPage, MenuPromo, MenuSection } from '~/types/menu'
 
 export interface MenuBlock {
   key: string
@@ -20,6 +20,11 @@ export interface MenuColumns {
 // Gentle, varied title tilts (degrees) to echo the printed menu
 const TITLE_TILTS: number[] = [-3, -1.5, -2.5, -1, -2]
 
+const PROMO_HEIGHT = 2.5
+// A half-width 4:3 tile is roughly as tall as 11 "lines"; a 4:5 tile roughly 18
+const MEDIA_HEIGHT = 11
+const TALL_MEDIA_HEIGHT = 18
+
 // Rough height in "lines", only used to balance the two columns
 const estimateSectionHeight = (section: MenuSection): number => {
   const itemLines = section.items.reduce(
@@ -27,10 +32,13 @@ const estimateSectionHeight = (section: MenuSection): number => {
       total + 1.5 + (item.description ? 1 : 0) + (item.options?.length ?? 0),
     0
   )
-  return 4 + (section.intro ? 2 : 0) + (section.promo ? 2.5 : 0) + itemLines
+  const mediaLines = (section.media ?? []).reduce(
+    (total: number, media: MenuMedia): number =>
+      total + (media.tall ? TALL_MEDIA_HEIGHT : MEDIA_HEIGHT),
+    0
+  )
+  return 4 + (section.intro ? 2 : 0) + (section.promo ? 2.5 : 0) + itemLines + mediaLines
 }
-
-const PROMO_HEIGHT = 2.5
 
 // Flatten pages into one stream, then drop each block into the shorter column.
 // Keeps reading order top-to-bottom while filling the gaps a 2-col grid leaves.

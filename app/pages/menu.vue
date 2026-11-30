@@ -1,15 +1,12 @@
 <template>
   <UPage>
     <HeroStandard title="Menu">
-      <div class="flex flex-col items-center gap-4 md:items-start">
-        <ul class="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-white">
-          <li v-for="type in MENU_DIETARY_TYPES" :key="type" class="flex items-center gap-1.5">
-            <MenuDietaryBadge :type="type" />
-            {{ MENU_DIETARY_LABELS[type] }}
-          </li>
-        </ul>
-        <MenuPrintedModal />
-      </div>
+      <ul class="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm text-white md:justify-start">
+        <li v-for="type in MENU_DIETARY_TYPES" :key="type" class="flex items-center gap-1.5">
+          <MenuDietaryBadge :type="type" />
+          {{ MENU_DIETARY_LABELS[type] }}
+        </li>
+      </ul>
     </HeroStandard>
 
     <div class="bg-white pb-6">

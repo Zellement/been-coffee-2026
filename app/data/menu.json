@@ -8,9 +8,31 @@
       "sections": [
         {
           "title": "Bagels",
+          "media": [
+            { "src": "/media/home/gallery/7.jpg", "alt": "Smoked salmon bagel" },
+            {
+              "src": "/media/menu/photos/food-spread-01.jpg",
+              "alt": "Bagels, a panini, a cob and traybakes from above"
+            }
+          ],
           "subtitle": "Very low gluten available!",
           "illustration": "/media/menu/illustrations/bagel.webp",
           "items": [
+            {
+              "name": "Smoked Salmon",
+              "price": 7.2,
+              "description": "With Philadelphia cream cheese and lemon & black pepper seasoning"
+            },
+            {
+              "name": "Pastrami Beef",
+              "price": 6.3,
+              "description": "New York style, with Philadelphia cream cheese, gherkins and yellow mustard"
+            },
+            {
+              "name": "Bacon & Philly",
+              "price": 5.9,
+              "description": "Local thick butcher bacon and Philadelphia cream cheese"
+            },
             {
               "name": "Goat's Cheese",
               "price": 5.9,
@@ -28,21 +50,6 @@
               "price": 3.6,
               "dietary": ["v"],
               "description": "Straight up Philadelphia on both sides of a toasted bagel"
-            },
-            {
-              "name": "Smoked Salmon",
-              "price": 7.2,
-              "description": "With Philadelphia cream cheese and lemon & black pepper seasoning"
-            },
-            {
-              "name": "Pastrami Beef",
-              "price": 6.3,
-              "description": "New York style, with Philadelphia cream cheese, gherkins and yellow mustard"
-            },
-            {
-              "name": "Bacon & Philly",
-              "price": 5.9,
-              "description": "Local thick butcher bacon and Philadelphia cream cheese"
             }
           ],
           "promo": {
@@ -52,6 +59,12 @@
         },
         {
           "title": "Pizza Bagel Slices",
+          "media": [
+            {
+              "src": "/media/home/gallery/3.jpg",
+              "alt": "Pepperoni pizza bagel slices"
+            }
+          ],
           "illustration": "/media/menu/illustrations/pizza-bagel.webp",
           "items": [
             {
@@ -80,6 +93,7 @@
       "sections": [
         {
           "title": "Cobs",
+          "media": [{ "src": "/media/home/gallery/5.jpg", "alt": "Sausage, bacon and egg cob" }],
           "illustration": "/media/menu/illustrations/cob.webp",
           "intro": "Our sausages and bacon are sourced from a local award winning butcher, and our eggs are free-range.",
           "items": [
@@ -113,19 +127,29 @@
       "sections": [
         {
           "title": "Paninis",
+          "media": [
+            {
+              "src": "/media/home/gallery/1.jpg",
+              "alt": "Melted cheese pulling from a toasted panini"
+            },
+            {
+              "src": "/media/menu/photos/food-spread-02.jpg",
+              "alt": "Paninis, bagels and traybakes from above"
+            }
+          ],
           "subtitle": "Very low gluten available!",
           "illustration": "/media/menu/illustrations/panini.webp",
           "items": [
+            {
+              "name": "Ham & Cheese",
+              "price": 5.6,
+              "description": "Quality ham, mature cheddar, complete with Hellman's mayonnaise"
+            },
             {
               "name": "Mozzarella",
               "price": 5.4,
               "dietary": ["v"],
               "description": "With sun-dried tomatoes, cherry tomatoes and basil pesto"
-            },
-            {
-              "name": "Ham & Cheese",
-              "price": 5.6,
-              "description": "Quality ham, mature cheddar, complete with Hellman's mayonnaise"
             },
             {
               "name": "Red Onion & Cheddar",
@@ -204,6 +228,7 @@
       "sections": [
         {
           "title": "Coffee",
+          "media": [{ "src": "/media/gallery/gallery8.jpg", "alt": "Latte art being poured" }],
           "illustration": "/media/menu/illustrations/coffee-cup.webp",
           "items": [
             { "name": "Latte", "size": "12oz", "price": 4 },
@@ -262,6 +287,12 @@
         },
         {
           "title": "Chocolate Tablets",
+          "media": [
+            {
+              "src": "/media/gallery/gallery34.jpg",
+              "alt": "Kokoa Collection hot chocolate tablets"
+            }
+          ],
           "logo": "/media/logos/kokoa.jpg",
           "intro": "We use real chocolate tablets from Kokoa Collection for our mochas and hot chocolates.",
           "items": [
@@ -285,6 +316,12 @@
       "sections": [
         {
           "title": "Iced Coffee",
+          "media": [
+            {
+              "src": "/media/gallery/gallery19.mp4",
+              "alt": "Iced coffee being poured"
+            }
+          ],
           "size": "Reg 12oz",
           "illustration": "/media/menu/illustrations/iced-coffee.webp",
           "items": [
@@ -305,6 +342,12 @@
         },
         {
           "title": "Iced Latte Elixirs",
+          "media": [
+            {
+              "src": "/media/gallery/gallery2.mp4",
+              "alt": "Iced latte made with Alpro coconut milk"
+            }
+          ],
           "size": "Reg 12oz",
           "items": [
             { "name": "Chai", "price": 4.3 },
@@ -360,6 +403,12 @@
         },
         {
           "title": "Cans & Bottles",
+          "media": [
+            {
+              "src": "/media/gallery/gallery27.jpg",
+              "alt": "One still and sparkling water"
+            }
+          ],
           "logo": "/media/logos/karma.webp",
           "intro": "An assortment of cans and bottles, including...",
           "items": [

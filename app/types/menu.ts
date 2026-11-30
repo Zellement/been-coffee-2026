@@ -27,6 +27,14 @@ export interface MenuItem {
   options?: MenuOption[]
 }
 
+// A photo or .mp4 video shown as its own tile straight after a section
+export interface MenuMedia {
+  src: string
+  alt: string
+  // Portrait crop (4:5) instead of the default landscape (4:3)
+  tall?: boolean
+}
+
 export interface MenuSection {
   title: string
   subtitle?: string
@@ -37,6 +45,7 @@ export interface MenuSection {
   intro?: string
   items: MenuItem[]
   promo?: MenuPromo
+  media?: MenuMedia[]
 }
 
 export interface MenuPage {

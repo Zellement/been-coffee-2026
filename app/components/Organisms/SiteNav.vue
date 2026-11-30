@@ -1,5 +1,15 @@
 <template>
-  <UNavigationMenu :items="items" color="neutral" class="pointer-events-auto w-full max-w-160">
+  <!-- Under 480px: drop icons and tighten padding so all labels fit without truncating -->
+  <UNavigationMenu
+    :items="items"
+    color="neutral"
+    class="pointer-events-auto w-full max-w-160"
+    :ui="{
+      link: 'max-xs:px-2',
+      linkLeadingIcon: 'max-xs:hidden',
+      linkTrailingIcon: 'max-xs:size-4',
+    }"
+  >
     <template #locations-content="{ item }: { item: NavigationMenuItem }">
       <ul class="grid w-full gap-2 p-4 lg:grid-cols-2">
         <li v-for="child in item.children" :key="child.label" class="w-full p-0">

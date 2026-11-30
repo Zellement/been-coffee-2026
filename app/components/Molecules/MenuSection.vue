@@ -46,6 +46,9 @@
     </ul>
 
     <MenuPromo v-if="section.promo" :promo="section.promo" class="mt-3" />
+
+    <!-- Product photos/videos sit straight under their own list -->
+    <MenuMediaTile v-for="media in section.media" :key="media.src" :media="media" class="mt-6" />
   </section>
 </template>
 
