@@ -6,15 +6,18 @@
         :src="section.illustration"
         alt=""
         loading="lazy"
-        class="h-20 w-24 shrink-0 object-contain md:h-24 md:w-32"
+        class="h-auto max-h-20 w-auto max-w-24 shrink-0 md:max-h-24 md:max-w-32"
       />
       <div class="flex flex-1 items-center gap-2">
         <!-- Title and subtitle tilt together, like the printed menu -->
         <div class="flex-1 origin-left" :style="{ transform: `rotate(${tilt}deg)` }">
-          <h3 class="font-riverside text-tuscany-500 text-2xl uppercase">
+          <h3 class="font-riverside text-tuscany-500 text-2xl leading-[0.95] uppercase">
             {{ section.title }}
           </h3>
-          <p v-if="section.subtitle" class="font-riverside text-butterscotch-600 text-sm uppercase">
+          <p
+            v-if="section.subtitle"
+            class="font-riverside text-butterscotch-600 mt-1 text-sm leading-tight uppercase"
+          >
             {{ section.subtitle }}
           </p>
         </div>
@@ -39,7 +42,7 @@
     </p>
 
     <ul class="divide-navy-100 text-navy-500 divide-y">
-      <MenuItemRow v-for="item in section.items" :key="item.name" :item="item" />
+      <MenuItemRow v-for="item in section.items" :key="item.name" :item="item" :font="itemFont" />
     </ul>
 
     <MenuPromo v-if="section.promo" :promo="section.promo" class="mt-3" />
@@ -47,13 +50,14 @@
 </template>
 
 <script lang="ts" setup>
-import type { MenuSection } from '~/types/menu'
+import type { MenuItemFont, MenuSection } from '~/types/menu'
 
 withDefaults(
   defineProps<{
     section: MenuSection
     tilt?: number
+    itemFont?: MenuItemFont
   }>(),
-  { tilt: -2 }
+  { tilt: -2, itemFont: 'riverside' }
 )
 </script>

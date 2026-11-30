@@ -1,22 +1,29 @@
 <template>
-  <li class="py-3">
-    <p v-if="item.eyebrow" class="font-riverside text-tuscany-500 text-sm uppercase">
+  <!-- Small extras (e.g. sauces): compact and right aligned, like the printed menu -->
+  <li v-if="item.small" class="flex items-baseline justify-end gap-3 py-3 text-right">
+    <p class="font-krete text-base leading-tight">
+      {{ item.name }}
+      <span v-if="item.description" class="text-navy-400">- {{ item.description }}</span>
+    </p>
+    <span v-if="item.price !== undefined" class="font-riverside text-tuscany-500 text-base">
+      {{ formatMenuPrice(item.price) }}
+    </span>
+  </li>
+  <li v-else class="py-3">
+    <p v-if="item.eyebrow" class="font-riverside text-tuscany-500 text-sm leading-none uppercase">
       {{ item.eyebrow }}
     </p>
     <div class="flex items-baseline gap-2">
-      <h4
-        class="flex flex-1 flex-wrap items-center gap-x-1.5 gap-y-1"
-        :class="isSimple ? 'font-krete text-base' : 'font-riverside text-lg uppercase'"
-      >
+      <h4 class="flex flex-1 flex-wrap items-center gap-x-1.5 gap-y-1" :class="nameClass">
         {{ item.name }}
         <MenuDietaryBadge v-for="tag in item.dietary" :key="tag" :type="tag" />
       </h4>
-      <span v-if="item.size" class="font-riverside text-navy-300 text-sm uppercase">
+      <span v-if="item.size" class="font-riverside text-navy-300 text-sm leading-none uppercase">
         {{ item.size }}
       </span>
       <span
         v-if="item.price !== undefined"
-        class="font-riverside text-tuscany-500 min-w-12 text-right text-lg"
+        class="font-riverside text-tuscany-500 min-w-12 text-right text-lg leading-[1.05]"
       >
         {{ formatMenuPrice(item.price) }}
       </span>
@@ -47,15 +54,25 @@
 </template>
 
 <script lang="ts" setup>
-import type { MenuItem } from '~/types/menu'
+import type { MenuItem, MenuItemFont } from '~/types/menu'
 
-const props = defineProps<{
-  item: MenuItem
-}>()
+const props = withDefaults(
+  defineProps<{
+    item: MenuItem
+    font?: MenuItemFont
+  }>(),
+  { font: 'riverside' }
+)
 
 // Name-only lines (tea flavours, shake flavours) read as a plain list, not headings
 const isSimple: ComputedRef<boolean> = computed(
   (): boolean =>
     props.item.price === undefined && !props.item.description && !props.item.options?.length
 )
+
+const nameClass: ComputedRef<string> = computed((): string => {
+  // One Krete size for every plain item so tea, elixirs and coffee all match
+  if (isSimple.value || props.font === 'krete') return 'font-krete text-lg leading-tight'
+  return 'font-riverside text-xl leading-none uppercase'
+})
 </script>

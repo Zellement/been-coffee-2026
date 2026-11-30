@@ -1,5 +1,7 @@
 export type MenuDietary = 'v' | 've' | 'lg'
 
+export type MenuItemFont = 'riverside' | 'krete'
+
 export interface MenuPromo {
   title: string
   text: string
@@ -19,6 +21,8 @@ export interface MenuItem {
   size?: string
   description?: string
   note?: string
+  // Compact, right-aligned line for minor extras such as sauces
+  small?: boolean
   dietary?: MenuDietary[]
   options?: MenuOption[]
 }
@@ -40,10 +44,14 @@ export interface MenuPage {
   label: string
   // Pages with the same group share a masonry block under one heading (e.g. Food, Drinks)
   group: string
+  // Font for item names: Riverside (default, like the food pages) or Krete (like the drinks pages)
+  itemFont?: MenuItemFont
   promo?: MenuPromo
   sections: MenuSection[]
 }
 
 export interface Menu {
+  // ISO date (YYYY-MM-DD), shown as a footnote under the menu
+  lastUpdated: string
   pages: MenuPage[]
 }

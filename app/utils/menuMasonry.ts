@@ -1,4 +1,4 @@
-import type { MenuPage, MenuPromo, MenuSection } from '~/types/menu'
+import type { MenuItemFont, MenuPage, MenuPromo, MenuSection } from '~/types/menu'
 
 export interface MenuBlock {
   key: string
@@ -7,6 +7,7 @@ export interface MenuBlock {
   anchor: boolean
   order: number
   tilt: number
+  itemFont?: MenuItemFont
   section?: MenuSection
   promo?: MenuPromo
 }
@@ -59,6 +60,7 @@ export const buildMenuColumns = (pages: MenuPage[]): MenuColumns => {
           pageId: page.id,
           anchor: !page.promo && index === 0,
           section,
+          itemFont: page.itemFont,
         },
         estimateSectionHeight(section)
       )

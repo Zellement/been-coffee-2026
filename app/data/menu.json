@@ -1,4 +1,5 @@
 {
+  "lastUpdated": "2026-11-30",
   "pages": [
     {
       "id": "bagels",
@@ -96,7 +97,11 @@
             { "name": "Egg", "price": 3.6, "dietary": ["v"] },
             { "name": "Vegan Sausage", "price": 4.9, "dietary": ["ve"] },
             { "name": "Vegan Sausage & Egg", "price": 5.9, "dietary": ["v"] },
-            { "name": "Sauces", "price": 0.15, "description": "HP Sauce, Heinz Ketchup" }
+            {
+              "name": "HP Sauce / Heinz Ketchup",
+              "price": 0.15,
+              "small": true
+            }
           ]
         }
       ]
@@ -191,6 +196,7 @@
       "id": "hot-drinks",
       "label": "Hot drinks",
       "group": "Drinks",
+      "itemFont": "krete",
       "promo": {
         "title": "Go large for 0.70",
         "text": "Go large on most drinks for just 70p!"
@@ -271,6 +277,7 @@
       "id": "iced-drinks",
       "label": "Iced drinks",
       "group": "Drinks",
+      "itemFont": "krete",
       "promo": {
         "title": "Go large for 0.70",
         "text": "Go large on most drinks for just 70p!"
@@ -326,6 +333,7 @@
       "id": "cold-drinks",
       "label": "Cold drinks",
       "group": "Drinks",
+      "itemFont": "krete",
       "sections": [
         {
           "title": "Smoothies",
