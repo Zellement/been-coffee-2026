@@ -33,6 +33,11 @@ const items = ref<NavigationMenuItem[]>([
     to: '/',
   },
   {
+    label: 'Menu',
+    icon: 'i-lucide-utensils',
+    to: '/menu',
+  },
+  {
     label: 'Gallery',
     icon: 'i-lucide-image',
     to: '/gallery',
