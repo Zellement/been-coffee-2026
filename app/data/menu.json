@@ -1,0 +1,427 @@
+{
+  "lastUpdated": "2026-11-30",
+  "pages": [
+    {
+      "id": "bagels",
+      "label": "Bagels",
+      "group": "Food",
+      "sections": [
+        {
+          "title": "Bagels",
+          "media": [
+            { "src": "/media/home/gallery/7.jpg", "alt": "Smoked salmon bagel" },
+            {
+              "src": "/media/menu/photos/food-spread-01.jpg",
+              "alt": "Bagels, a panini, a cob and traybakes from above"
+            }
+          ],
+          "subtitle": "Very low gluten available!",
+          "illustration": "/media/menu/illustrations/bagel.webp",
+          "items": [
+            {
+              "name": "Smoked Salmon",
+              "price": 7.2,
+              "description": "With Philadelphia cream cheese and lemon & black pepper seasoning"
+            },
+            {
+              "name": "Pastrami Beef",
+              "price": 6.3,
+              "description": "New York style, with Philadelphia cream cheese, gherkins and yellow mustard"
+            },
+            {
+              "name": "Bacon & Philly",
+              "price": 5.9,
+              "description": "Local thick butcher bacon and Philadelphia cream cheese"
+            },
+            {
+              "name": "Goat's Cheese",
+              "price": 5.9,
+              "dietary": ["v"],
+              "description": "With cherry tomatoes, sun-dried tomatoes and basil pesto"
+            },
+            {
+              "name": "Houmous",
+              "price": 5.6,
+              "dietary": ["ve"],
+              "description": "With gherkins and sun-dried tomatoes"
+            },
+            {
+              "name": "Just Philly",
+              "price": 3.6,
+              "dietary": ["v"],
+              "description": "Straight up Philadelphia on both sides of a toasted bagel"
+            }
+          ],
+          "promo": {
+            "title": "Grab some Pipers crisps",
+            "text": "Add some Pipers Crisps for just £1.50 to complete your meal"
+          }
+        },
+        {
+          "title": "Pizza Bagel Slices",
+          "media": [
+            {
+              "src": "/media/home/gallery/3.jpg",
+              "alt": "Pepperoni pizza bagel slices"
+            }
+          ],
+          "illustration": "/media/menu/illustrations/pizza-bagel.webp",
+          "items": [
+            {
+              "name": "Pepperoni",
+              "price": 3.75,
+              "description": "Pepperoni, mozzarella and tomato puree base on a single bagel slice"
+            },
+            {
+              "name": "Margherita",
+              "price": 3.75,
+              "description": "Fresh cherry tomatoes, mozzarella and tomato puree base on a single bagel slice"
+            },
+            {
+              "name": "Double Up!",
+              "price": 7,
+              "description": "The whole bagel, with toppings on both slices"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cobs",
+      "label": "Cobs",
+      "group": "Food",
+      "sections": [
+        {
+          "title": "Cobs",
+          "media": [{ "src": "/media/home/gallery/5.jpg", "alt": "Sausage, bacon and egg cob" }],
+          "illustration": "/media/menu/illustrations/cob.webp",
+          "intro": "Our sausages and bacon are sourced from a local award winning butcher, and our eggs are free-range.",
+          "items": [
+            {
+              "eyebrow": "The Monster",
+              "name": "Sausage, Bacon & Egg",
+              "price": 7.1,
+              "description": "A customer favourite! Two Country Taylor sausages, two thick butcher bacon and a free-range egg, served on a soft cob"
+            },
+            { "name": "Sausage & Bacon", "price": 6.1 },
+            { "name": "Bacon & Egg", "price": 5.7 },
+            { "name": "Sausage & Egg", "price": 5.7 },
+            { "name": "Bacon", "price": 4.7 },
+            { "name": "Sausage", "price": 4.7 },
+            { "name": "Egg", "price": 3.6, "dietary": ["v"] },
+            { "name": "Vegan Sausage", "price": 4.9, "dietary": ["ve"] },
+            { "name": "Vegan Sausage & Egg", "price": 5.9, "dietary": ["v"] },
+            {
+              "name": "HP Sauce / Heinz Ketchup",
+              "price": 0.15,
+              "small": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paninis",
+      "label": "Paninis & more",
+      "group": "Food",
+      "sections": [
+        {
+          "title": "Paninis",
+          "media": [
+            {
+              "src": "/media/home/gallery/1.jpg",
+              "alt": "Melted cheese pulling from a toasted panini"
+            },
+            {
+              "src": "/media/menu/photos/food-spread-02.jpg",
+              "alt": "Paninis, bagels and traybakes from above"
+            }
+          ],
+          "subtitle": "Very low gluten available!",
+          "illustration": "/media/menu/illustrations/panini.webp",
+          "items": [
+            {
+              "name": "Ham & Cheese",
+              "price": 5.6,
+              "description": "Quality ham, mature cheddar, complete with Hellman's mayonnaise"
+            },
+            {
+              "name": "Mozzarella",
+              "price": 5.4,
+              "dietary": ["v"],
+              "description": "With sun-dried tomatoes, cherry tomatoes and basil pesto"
+            },
+            {
+              "name": "Red Onion & Cheddar",
+              "price": 5.1,
+              "dietary": ["v"],
+              "description": "Mature cheddar, red onion and red onion chutney"
+            }
+          ]
+        },
+        {
+          "title": "Simple Options",
+          "illustration": "/media/menu/illustrations/teacakes.webp",
+          "intro": "Add jam (1.00), marmalade (1.00), Marmite (1.00) or honey (1.50) to any of the below. Vegan butter available.",
+          "items": [
+            {
+              "name": "Toasted Bagel",
+              "price": 2.5,
+              "dietary": ["v"],
+              "description": "A simple, nicely toasted bagel, with butter"
+            },
+            {
+              "name": "Teacakes",
+              "price": 2.6,
+              "dietary": ["v"],
+              "description": "Classic teacakes with butter"
+            },
+            {
+              "name": "Toast & Butter",
+              "price": 2.4,
+              "dietary": ["v"],
+              "description": "Your choice of brown or white"
+            },
+            {
+              "name": "Crumpets",
+              "options": [
+                { "name": "With butter", "price": 2.4, "dietary": ["v"] },
+                { "name": "Cheese & chutney", "price": 3.7, "dietary": ["v"] }
+              ]
+            },
+            {
+              "eyebrow": "Classic handmade",
+              "name": "Sausage Roll",
+              "price": 4.5,
+              "description": "A proper chunky sausage roll with a classic pork filling"
+            },
+            {
+              "name": "Porridge Pots",
+              "price": 3.3,
+              "description": "A range of flavours of MOMA porridge pots, including:",
+              "options": [
+                { "name": "Plain", "dietary": ["v", "lg"] },
+                { "name": "Golden Syrup", "dietary": ["v", "lg"] },
+                { "name": "Cranberry & Raisin", "dietary": ["v", "lg"] }
+              ]
+            },
+            {
+              "eyebrow": "Traditional",
+              "name": "Scotch Eggs",
+              "price": 4.6,
+              "description": "Proper homemade style runny scotch eggs",
+              "note": "Willington only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hot-drinks",
+      "label": "Hot drinks",
+      "group": "Drinks",
+      "itemFont": "krete",
+      "promo": {
+        "title": "Go large for 0.70",
+        "text": "Go large on most drinks for just 70p!"
+      },
+      "sections": [
+        {
+          "title": "Coffee",
+          "media": [{ "src": "/media/gallery/gallery8.jpg", "alt": "Latte art being poured" }],
+          "illustration": "/media/menu/illustrations/coffee-cup.webp",
+          "items": [
+            { "name": "Latte", "size": "12oz", "price": 4 },
+            { "name": "Cappuccino", "size": "12oz", "price": 4 },
+            { "name": "Americano", "size": "12oz", "price": 3.7 },
+            {
+              "name": "Mocha",
+              "size": "12oz",
+              "price": 5,
+              "description": "Choose from any of our chocolate tablets listed below"
+            },
+            { "name": "Flat White", "size": "8oz", "price": 3.9 },
+            { "name": "Long Black", "size": "8oz", "price": 3.6 },
+            { "name": "Cortado", "size": "4oz", "price": 3.5 },
+            { "name": "Macchiato", "size": "4oz", "price": 3.4 },
+            {
+              "name": "Espresso",
+              "price": 3.1,
+              "description": "Our Been Blend double espresso, with two shots of our house coffee"
+            }
+          ]
+        },
+        {
+          "title": "Latte Elixirs",
+          "size": "12oz",
+          "items": [
+            { "name": "Chai", "price": 4.2 },
+            { "name": "Matcha", "price": 4.2 },
+            { "name": "Beetroot", "price": 4.2 },
+            { "name": "Turmeric", "price": 4.2 }
+          ]
+        },
+        {
+          "title": "Tea",
+          "price": 3.1,
+          "items": [
+            { "name": "Breakfast" },
+            { "name": "Breakfast (Decaf)" },
+            { "name": "Earl Grey" },
+            { "name": "Green" },
+            { "name": "Wild Berry" },
+            { "name": "Ginger & Elderflower" },
+            { "name": "Peppermint" }
+          ]
+        },
+        {
+          "title": "Hot Chocolate",
+          "items": [
+            {
+              "eyebrow": "Luxury",
+              "name": "Hot Chocolate",
+              "price": 4.5,
+              "description": "Choose from any of our chocolate tablets listed below. Add whipped cream (0.75) and marshmallows (0.50)"
+            }
+          ]
+        },
+        {
+          "title": "Chocolate Tablets",
+          "media": [
+            {
+              "src": "/media/gallery/gallery34.jpg",
+              "alt": "Kokoa Collection hot chocolate tablets"
+            }
+          ],
+          "logo": "/media/logos/kokoa.jpg",
+          "intro": "We use real chocolate tablets from Kokoa Collection for our mochas and hot chocolates.",
+          "items": [
+            { "name": "Ivory White" },
+            { "name": "58% Smooth" },
+            { "name": "70% Classic" },
+            { "name": "100% Dark" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iced-drinks",
+      "label": "Iced drinks",
+      "group": "Drinks",
+      "itemFont": "krete",
+      "promo": {
+        "title": "Go large for 0.70",
+        "text": "Go large on most drinks for just 70p!"
+      },
+      "sections": [
+        {
+          "title": "Iced Coffee",
+          "media": [
+            {
+              "src": "/media/gallery/gallery19.mp4",
+              "alt": "Iced coffee being poured"
+            }
+          ],
+          "size": "Reg 12oz",
+          "illustration": "/media/menu/illustrations/iced-coffee.webp",
+          "items": [
+            { "name": "Latte", "price": 4.1 },
+            { "name": "Mocha", "price": 4.8 },
+            { "name": "Americano", "price": 3.8 }
+          ]
+        },
+        {
+          "title": "Coffee Frappés",
+          "size": "Reg 12oz",
+          "illustration": "/media/menu/illustrations/frappe.webp",
+          "items": [
+            { "name": "Plain Vanilla", "price": 4.7 },
+            { "name": "Caramel", "price": 4.9 },
+            { "name": "Mocha", "price": 4.9 }
+          ]
+        },
+        {
+          "title": "Iced Latte Elixirs",
+          "media": [
+            {
+              "src": "/media/gallery/gallery2.mp4",
+              "alt": "Iced latte made with Alpro coconut milk"
+            }
+          ],
+          "size": "Reg 12oz",
+          "items": [
+            { "name": "Chai", "price": 4.3 },
+            { "name": "Matcha", "price": 4.3 },
+            { "name": "Turmeric", "price": 4.3 },
+            { "name": "Beetroot", "price": 4.3 }
+          ]
+        },
+        {
+          "title": "Iced Tea",
+          "size": "Reg 12oz",
+          "items": [
+            { "name": "Peach", "price": 3.3 },
+            { "name": "Lemon", "price": 3.3 },
+            { "name": "Sweet Black", "price": 3.3 }
+          ],
+          "promo": {
+            "title": "Bubble Tea +1.00",
+            "text": "Turn your Iced Tea into Bubble Tea by adding Boba Popping Bubbles: Strawberry / Lychee / Passion Fruit",
+            "tone": "tuscany"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cold-drinks",
+      "label": "Cold drinks",
+      "group": "Drinks",
+      "itemFont": "krete",
+      "sections": [
+        {
+          "title": "Smoothies",
+          "price": 4.6,
+          "illustration": "/media/menu/illustrations/chocolate-shake.webp",
+          "intro": "Real fruit smoothies, choose from:",
+          "items": [
+            { "name": "Blueberry, raspberry & banana" },
+            { "name": "Coconut, mango, pineapple, lime & mint" },
+            { "name": "Passionfruit, mango & pineapple" },
+            { "name": "Kale, spinach & mango" }
+          ]
+        },
+        {
+          "title": "Shakes",
+          "price": 3.8,
+          "illustration": "/media/menu/illustrations/strawberry-shake.webp",
+          "items": [
+            { "name": "Vanilla" },
+            { "name": "Banana" },
+            { "name": "Chocolate" },
+            { "name": "Strawberry" }
+          ]
+        },
+        {
+          "title": "Cans & Bottles",
+          "media": [
+            {
+              "src": "/media/gallery/gallery27.jpg",
+              "alt": "One still and sparkling water"
+            }
+          ],
+          "logo": "/media/logos/karma.webp",
+          "intro": "An assortment of cans and bottles, including...",
+          "items": [
+            {
+              "name": "Karma Drinks",
+              "description": "Organic Cola, Sugar-free Cola, Raspberry Razza, Orangeade, Gingerella, Lemony"
+            },
+            { "name": "Frobishers", "description": "Orange, Apple, Cranberry" },
+            { "name": "Water", "description": "Still or sparkling" },
+            { "name": "Sipp'd bottles" }
+          ]
+        }
+      ]
+    }
+  ]
+}
