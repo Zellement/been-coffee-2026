@@ -5,6 +5,9 @@ interface ContentfulConfig {
 }
 
 export interface NewTableBooking {
+  bookingTypeLabel: string
+  /** Only set for booking types that ask about gift cards */
+  hasGiftCard: boolean | null
   name: string
   email: string
   phone: string
@@ -57,7 +60,9 @@ export const createTableBookingEntry = async (
     location: { [LOCALE]: { sys: { type: 'Link', linkType: 'Entry', id: booking.locationId } } },
     dateTime: { [LOCALE]: booking.dateTimeIso },
     people: { [LOCALE]: booking.people },
+    bookingType: { [LOCALE]: booking.bookingTypeLabel },
   }
+  if (booking.hasGiftCard !== null) fields.hasGiftCard = { [LOCALE]: booking.hasGiftCard }
   if (booking.phone) fields.telephone = { [LOCALE]: booking.phone }
   if (booking.details) fields.details = { [LOCALE]: detailsToRichText(booking.details) }
 
