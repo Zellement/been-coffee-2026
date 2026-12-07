@@ -2,6 +2,8 @@ import type { H3Event } from 'h3'
 import type { BookingEmailData } from '~~/server/utils/bookingEmails'
 
 interface ValidBooking {
+  bookingType: BookingType
+  hasGiftCard: boolean
   name: string
   email: string
   phone: string
@@ -32,6 +34,13 @@ const validateBooking = (body: Partial<TableBookingPayload>): ValidBooking => {
   if (!emailPattern.test(email)) throw badRequest('A valid email address is required')
   if (phone && !/^[\d\s()+-]+$/.test(phone)) throw badRequest('Phone number looks invalid')
   if (!isBookingLocationKey(body.location)) throw badRequest('Unknown location')
+
+  // Older clients don't send a type; treat those as table bookings.
+  const bookingTypeKey = body.bookingType ?? 'table'
+  if (!isBookingTypeKey(bookingTypeKey)) throw badRequest('Unknown booking type')
+  const bookingType = bookingTypes[bookingTypeKey]
+  const timeRules = bookingTimeRulesFor(bookingType, body.location)
+  if (!timeRules) throw badRequest(`${bookingType.label} is not available at this location`)
   if (
     !Number.isInteger(people) ||
     people < bookingLimits.minPeople ||
@@ -42,7 +51,8 @@ const validateBooking = (body: Partial<TableBookingPayload>): ValidBooking => {
     )
   }
 
-  const dateTimeIso = londonLocalToIso(asTrimmedString(body.dateTime, 16))
+  const localDateTime = asTrimmedString(body.dateTime, 16)
+  const dateTimeIso = londonLocalToIso(localDateTime)
   if (!dateTimeIso) throw badRequest('A valid date and time is required')
   const bookingTime = new Date(dateTimeIso).getTime()
   const now = Date.now()
@@ -50,8 +60,12 @@ const validateBooking = (body: Partial<TableBookingPayload>): ValidBooking => {
   if (bookingTime > now + bookingLimits.maxDaysAhead * DAY_MS) {
     throw badRequest(`Bookings can be made up to ${bookingLimits.maxDaysAhead} days ahead`)
   }
+  const timeError = bookingTypeTimeError(bookingType, timeRules, localDateTime, bookingTime, now)
+  if (timeError) throw badRequest(timeError)
 
   return {
+    bookingType,
+    hasGiftCard: bookingType.key === 'afternoon-tea' && body.hasGiftCard === true,
     name,
     email,
     phone,
@@ -78,6 +92,8 @@ const sendBookingEmails = async (
   }
   const emailData: BookingEmailData = {
     ...booking,
+    bookingTypeLabel: booking.bookingType.label,
+    isAfternoonTea: booking.bookingType.key === 'afternoon-tea',
     locationName: booking.location.name,
     when: formatLondonDateTime(booking.dateTimeIso),
   }
@@ -132,7 +148,12 @@ export default defineEventHandler(async (event: H3Event): Promise<{ ok: true }> 
         environmentId: config.contentfulEnvironmentId,
         cmaToken: config.contentfulCmaAccessToken,
       },
-      { ...booking, locationId: booking.location.contentfulId }
+      {
+        ...booking,
+        bookingTypeLabel: booking.bookingType.label,
+        hasGiftCard: booking.bookingType.key === 'afternoon-tea' ? booking.hasGiftCard : null,
+        locationId: booking.location.contentfulId,
+      }
     )
   } catch (error) {
     console.error('[table-booking] Contentful entry failed', error)

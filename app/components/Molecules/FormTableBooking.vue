@@ -15,6 +15,13 @@
       class="flex flex-col items-stretch gap-2"
       @submit="submitForm"
     >
+      <UFormField v-if="availableTypes.length > 1" name="bookingType">
+        <URadioGroup
+          v-model="state.bookingType"
+          legend="What would you like to book? *"
+          :items="bookingTypeItems"
+        />
+      </UFormField>
       <UFormField label="Name *" name="name">
         <UInput
           v-model="state.name"
@@ -41,8 +48,14 @@
           autocomplete="tel"
         />
       </UFormField>
-      <UFormField label="Date &amp; time *" name="dateTime">
+      <UFormField label="Date &amp; time *" name="dateTime" :help="dateTimeHelp">
         <UInput v-model="state.dateTime" class="w-full" type="datetime-local" :min="minDateTime" />
+      </UFormField>
+      <UFormField v-if="isAfternoonTea" name="hasGiftCard">
+        <UCheckbox
+          v-model="state.hasGiftCard"
+          label="I have a Been & Brewed Afternoon Tea gift card"
+        />
       </UFormField>
       <UFormField label="Number of people *" name="people">
         <UInput
@@ -75,7 +88,9 @@
         <a href="/privacy-policy" class="text-tuscany-500 underline">privacy policy</a> and to be
         contacted by Been Coffee regarding your reservation.
       </p>
-      <UButton class="btn mt-4 self-end" type="submit" :loading="sending">Book table</UButton>
+      <UButton class="btn mt-4 self-end" type="submit" :loading="sending">
+        {{ isAfternoonTea ? 'Book afternoon tea' : 'Book table' }}
+      </UButton>
     </UForm>
     <div
       v-if="errorMessage"
@@ -90,7 +105,8 @@
       class="mt-8 scroll-m-10 rounded bg-green-700 px-4 py-3 text-white"
     >
       <p class="text-center">
-        Thank you, your table is booked! We've sent a confirmation to your email.
+        Thank you, your {{ isAfternoonTea ? 'afternoon tea' : 'table' }} is booked! We've sent a
+        confirmation to your email.
       </p>
     </div>
   </div>
@@ -104,6 +120,8 @@ interface Props {
 }
 
 interface BookingFormState {
+  bookingType: BookingTypeKey
+  hasGiftCard: boolean
   name: string
   email: string
   phone: string
@@ -112,6 +130,11 @@ interface BookingFormState {
   details: string
   website: string
   turnstileToken: string
+}
+
+interface BookingTypeItem {
+  label: string
+  value: BookingTypeKey
 }
 
 interface TurnstileWidgetInstance {
@@ -123,7 +146,16 @@ const props = defineProps<Props>()
 const honeypotId = useId()
 const locationName = computed((): string => bookingLocations[props.location].name)
 
+const availableTypes = computed((): BookingType[] => bookingTypesFor(props.location))
+const bookingTypeItems = computed((): BookingTypeItem[] =>
+  availableTypes.value.map(
+    (type: BookingType): BookingTypeItem => ({ label: type.label, value: type.key })
+  )
+)
+
 const state: BookingFormState = reactive({
+  bookingType: 'table',
+  hasGiftCard: false,
   name: '',
   email: '',
   phone: '',
@@ -148,6 +180,24 @@ const minDateTime = computed((): string => {
   return now.toISOString().slice(0, 16)
 })
 
+const selectedType = computed((): BookingType => bookingTypes[state.bookingType])
+const isAfternoonTea = computed((): boolean => state.bookingType === 'afternoon-tea')
+
+const selectedRules = computed(
+  (): BookingTimeRules => bookingTimeRulesFor(selectedType.value, props.location) ?? {}
+)
+
+const dateTimeHelp = computed((): string | undefined => {
+  const rules = selectedRules.value
+  const parts: string[] = []
+  if (rules.earliestTime) parts.push(`Available from ${rules.earliestTime}.`)
+  if (rules.latestTime) parts.push(`Last booking ${rules.latestTime}.`)
+  if (rules.minHoursAhead) {
+    parts.push(`Please book at least ${rules.minHoursAhead} hours in advance.`)
+  }
+  return parts.length ? parts.join(' ') : undefined
+})
+
 const validate = (s: BookingFormState): FormError[] => {
   const errors: FormError[] = []
   const people = Number(s.people)
@@ -160,6 +210,16 @@ const validate = (s: BookingFormState): FormError[] => {
   if (!s.dateTime) errors.push({ name: 'dateTime', message: 'Please select a date and time' })
   else if (s.dateTime < minDateTime.value)
     errors.push({ name: 'dateTime', message: 'Please choose a date and time in the future' })
+  else {
+    const timeError = bookingTypeTimeError(
+      bookingTypes[s.bookingType],
+      selectedRules.value,
+      s.dateTime,
+      new Date(s.dateTime).getTime(),
+      Date.now()
+    )
+    if (timeError) errors.push({ name: 'dateTime', message: timeError })
+  }
   if (!Number.isInteger(people) || people < bookingLimits.minPeople)
     errors.push({ name: 'people', message: 'Please enter the number of people' })
   else if (people > bookingLimits.maxPeople)
@@ -181,6 +241,7 @@ const submitForm = async (): Promise<void> => {
   try {
     const payload: TableBookingPayload = {
       ...state,
+      hasGiftCard: isAfternoonTea.value && state.hasGiftCard,
       people: Number(state.people),
       location: props.location,
     }
