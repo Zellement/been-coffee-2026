@@ -100,7 +100,7 @@ const sendBookingEmails = async (
   const teamEmail = teamEmailFor(booking.location.key, config)
 
   const results = await Promise.allSettled([
-    sendBrevoEmail(brevo, customerConfirmationEmail(emailData)),
+    sendBrevoEmail(brevo, customerConfirmationEmail(emailData, teamEmail)),
     teamEmail
       ? sendBrevoEmail(brevo, teamNotificationEmail(emailData, teamEmail))
       : Promise.reject(new Error(`No team email configured for ${booking.location.key}`)),

@@ -55,7 +55,10 @@ const LOGO_HTML = `<img src="${LOGO_URL}" width="120" height="120" alt="Been Cof
 const wrapHtml = (intro: string, rows: DetailRow[], outro: string): string =>
   `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#222">${LOGO_HTML}${intro}<table style="border-collapse:collapse;margin:16px 0">${rowsToHtml(rows)}</table>${outro}</div>`
 
-export const customerConfirmationEmail = (booking: BookingEmailData): TransactionalEmail => {
+export const customerConfirmationEmail = (
+  booking: BookingEmailData,
+  teamEmail: string
+): TransactionalEmail => {
   const rows = detailRows(booking, false)
   const firstName = booking.name.split(' ')[0] ?? booking.name
   const greeting = `Hi ${firstName},`
@@ -66,6 +69,10 @@ export const customerConfirmationEmail = (booking: BookingEmailData): Transactio
 
   return {
     to: [{ email: booking.email, name: booking.name }],
+    // Replies would otherwise go to the no-reply sender address and bounce
+    ...(teamEmail && {
+      replyTo: { email: teamEmail, name: `Been Coffee ${booking.locationName}` },
+    }),
     subject: `Your ${booking.isAfternoonTea ? booking.bookingTypeLabel : 'table'} booking at Been Coffee ${booking.locationName}`,
     htmlContent: wrapHtml(
       `<p>${escapeHtml(greeting)}</p><p>${escapeHtml(intro)}</p>`,
