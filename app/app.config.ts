@@ -12,6 +12,7 @@ export default defineAppConfig({
     accordion: {
       slots: {
         trigger: 'font-riverside text-base cursor-pointer',
+        body: '[&_a]:underline',
       },
     },
 

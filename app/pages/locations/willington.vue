@@ -186,13 +186,6 @@ const accordionItems: AccordionItem[] = [
         contact: 'https://uk.linkedin.com/in/ianpownall',
         contactText: 'Ian Pownall on LinkedIn',
       },
-      {
-        title: 'Creative Writing Group',
-        time: 'Every second Monday of the month, 17:30 - 19:00',
-        content: 'Join a group of friendly local writing enthusiasts for a cuppa, cake and a chat.',
-        contact: 'mailto:writeherecontact@gmail.com',
-        contactText: 'writeherecontact@gmail.com',
-      },
     ] as Event[],
   },
   {
