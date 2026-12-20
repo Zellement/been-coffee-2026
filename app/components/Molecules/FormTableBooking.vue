@@ -48,14 +48,34 @@
           autocomplete="tel"
         />
       </UFormField>
-      <UFormField label="Date &amp; time *" name="dateTime" :help="dateTimeHelp">
+      <template v-if="hasSlots">
+        <UFormField label="Date *" name="slotDate" :help="dateTimeHelp">
+          <UInput v-model="slotDate" class="w-full" type="date" :min="minDateTime.slice(0, 10)" />
+        </UFormField>
+        <UFormField v-if="slotDate" name="dateTime">
+          <p v-if="slotsLoading" class="text-sm">Checking availability…</p>
+          <p v-else-if="slotsError" class="text-sm text-red-700">{{ slotsError }}</p>
+          <p v-else-if="!slotsOpen" class="text-sm">
+            {{ selectedType.label }} isn't available on that day. Please choose another date.
+          </p>
+          <template v-else>
+            <URadioGroup
+              v-model="slotTime"
+              legend="Time *"
+              orientation="horizontal"
+              :items="slotItems"
+            />
+            <p v-if="!hasFreeSlot" class="mt-1 text-sm">
+              Both times are booked that day. Please choose another date.
+            </p>
+          </template>
+        </UFormField>
+      </template>
+      <UFormField v-else label="Date &amp; time *" name="dateTime" :help="dateTimeHelp">
         <UInput v-model="state.dateTime" class="w-full" type="datetime-local" :min="minDateTime" />
       </UFormField>
-      <UFormField v-if="isAfternoonTea" name="hasGiftCard">
-        <UCheckbox
-          v-model="state.hasGiftCard"
-          label="I have a Been & Brewed Afternoon Tea gift card"
-        />
+      <UFormField v-if="isBeenAndBrewed" name="hasGiftCard">
+        <UCheckbox v-model="state.hasGiftCard" label="I have a Been & Brewed gift card" />
       </UFormField>
       <UFormField label="Number of people *" name="people">
         <UInput
@@ -89,7 +109,7 @@
         contacted by Been Coffee regarding your reservation.
       </p>
       <UButton class="btn mt-4 self-end" type="submit" :loading="sending">
-        {{ isAfternoonTea ? 'Book afternoon tea' : 'Book table' }}
+        {{ isBeenAndBrewed ? 'Book Been & Brewed' : 'Book table' }}
       </UButton>
     </UForm>
     <div
@@ -105,7 +125,7 @@
       class="mt-8 scroll-m-10 rounded bg-green-700 px-4 py-3 text-white"
     >
       <p class="text-center">
-        Thank you, your {{ isAfternoonTea ? 'afternoon tea' : 'table' }} is booked! We've sent a
+        Thank you, your {{ isBeenAndBrewed ? 'Been & Brewed' : 'table' }} is booked! We've sent a
         confirmation to your email.
       </p>
     </div>
@@ -135,6 +155,23 @@ interface BookingFormState {
 interface BookingTypeItem {
   label: string
   value: BookingTypeKey
+}
+
+interface SlotItem {
+  label: string
+  value: string
+  disabled: boolean
+}
+
+interface SlotAvailability {
+  time: string
+  label: string
+  available: boolean
+}
+
+interface SlotsResponse {
+  open: boolean
+  slots: SlotAvailability[]
 }
 
 interface TurnstileWidgetInstance {
@@ -181,15 +218,69 @@ const minDateTime = computed((): string => {
 })
 
 const selectedType = computed((): BookingType => bookingTypes[state.bookingType])
-const isAfternoonTea = computed((): boolean => state.bookingType === 'afternoon-tea')
+const isBeenAndBrewed = computed((): boolean => state.bookingType === 'been-and-brewed')
 
 const selectedRules = computed(
   (): BookingTimeRules => bookingTimeRulesFor(selectedType.value, props.location) ?? {}
 )
 
+/** Fixed-slot types pick a date, then one of the free times */
+const hasSlots = computed((): boolean => Boolean(selectedRules.value.slots?.length))
+const slotDate: Ref<string> = ref('')
+const slotTime: Ref<string> = ref('')
+const slots: Ref<SlotAvailability[]> = ref([])
+const slotsOpen: Ref<boolean> = ref(true)
+const slotsLoading: Ref<boolean> = ref(false)
+const slotsError: Ref<string> = ref('')
+
+const slotItems = computed((): SlotItem[] =>
+  slots.value.map(
+    (slot: SlotAvailability): SlotItem => ({
+      label: slot.available ? slot.label : `${slot.label} (booked)`,
+      value: slot.time,
+      disabled: !slot.available,
+    })
+  )
+)
+const hasFreeSlot = computed((): boolean =>
+  slots.value.some((slot: SlotAvailability): boolean => slot.available)
+)
+
+const loadSlots = async (): Promise<void> => {
+  slotTime.value = ''
+  slots.value = []
+  slotsError.value = ''
+  if (!hasSlots.value || !slotDate.value) return
+
+  const date = slotDate.value
+  slotsLoading.value = true
+  try {
+    const response = await $fetch<SlotsResponse>('/api/booking-slots', {
+      query: { type: state.bookingType, location: props.location, date },
+    })
+    if (date !== slotDate.value) return
+    slotsOpen.value = response.open
+    slots.value = response.slots
+  } catch {
+    slotsError.value = 'Sorry, we could not check availability. Please try again.'
+  } finally {
+    slotsLoading.value = false
+  }
+}
+
+watch([slotDate, (): BookingTypeKey => state.bookingType], loadSlots)
+
+// The form validates and submits state.dateTime, so keep it in step with the chosen slot
+watch([hasSlots, slotDate, slotTime], (): void => {
+  if (hasSlots.value) state.dateTime = slotTime.value ? `${slotDate.value}T${slotTime.value}` : ''
+})
+
 const dateTimeHelp = computed((): string | undefined => {
   const rules = selectedRules.value
   const parts: string[] = []
+  const days = bookableDaysLabel(rules)
+  if (days) parts.push(`Available ${days}.`)
+  if (rules.slots) parts.push(`Times: ${rules.slots.map(formatSlotTime).join(' or ')}.`)
   if (rules.earliestTime) parts.push(`Available from ${rules.earliestTime}.`)
   if (rules.latestTime) parts.push(`Last booking ${rules.latestTime}.`)
   if (rules.minHoursAhead) {
@@ -207,7 +298,13 @@ const validate = (s: BookingFormState): FormError[] => {
     errors.push({ name: 'email', message: 'Please enter a valid email address' })
   if (s.phone.trim() && !/^[\d\s()+-]+$/.test(s.phone.trim()))
     errors.push({ name: 'phone', message: 'Please enter a valid phone number' })
-  if (!s.dateTime) errors.push({ name: 'dateTime', message: 'Please select a date and time' })
+  if (hasSlots.value && !slotDate.value)
+    errors.push({ name: 'slotDate', message: 'Please choose a date' })
+  else if (!s.dateTime)
+    errors.push({
+      name: 'dateTime',
+      message: hasSlots.value ? 'Please choose a time' : 'Please select a date and time',
+    })
   else if (s.dateTime < minDateTime.value)
     errors.push({ name: 'dateTime', message: 'Please choose a date and time in the future' })
   else {
@@ -241,7 +338,7 @@ const submitForm = async (): Promise<void> => {
   try {
     const payload: TableBookingPayload = {
       ...state,
-      hasGiftCard: isAfternoonTea.value && state.hasGiftCard,
+      hasGiftCard: isBeenAndBrewed.value && state.hasGiftCard,
       people: Number(state.people),
       location: props.location,
     }
@@ -255,6 +352,8 @@ const submitForm = async (): Promise<void> => {
       message.statusMessage ||
       'Sorry, something went wrong. Please try again or give us a call.'
     turnstile.value?.reset()
+    // Someone else may have just taken the slot; show the latest availability
+    if (hasSlots.value) await loadSlots()
   } finally {
     sending.value = false
   }

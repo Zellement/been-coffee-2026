@@ -10,6 +10,9 @@ interface ValidBooking {
   people: number
   details: string
   dateTimeIso: string
+  /** London wall-clock "YYYY-MM-DDTHH:mm" */
+  localDateTime: string
+  timeRules: BookingTimeRules
   location: BookingLocation
 }
 
@@ -65,13 +68,15 @@ const validateBooking = (body: Partial<TableBookingPayload>): ValidBooking => {
 
   return {
     bookingType,
-    hasGiftCard: bookingType.key === 'afternoon-tea' && body.hasGiftCard === true,
+    hasGiftCard: bookingType.key === 'been-and-brewed' && body.hasGiftCard === true,
     name,
     email,
     phone,
     people,
     details,
     dateTimeIso,
+    localDateTime,
+    timeRules,
     location: bookingLocations[body.location],
   }
 }
@@ -93,7 +98,7 @@ const sendBookingEmails = async (
   const emailData: BookingEmailData = {
     ...booking,
     bookingTypeLabel: booking.bookingType.label,
-    isAfternoonTea: booking.bookingType.key === 'afternoon-tea',
+    isBeenAndBrewed: booking.bookingType.key === 'been-and-brewed',
     locationName: booking.location.name,
     when: formatLondonDateTime(booking.dateTimeIso),
   }
@@ -140,22 +145,53 @@ export default defineEventHandler(async (event: H3Event): Promise<{ ok: true }> 
     throw createError({ statusCode: 403, statusMessage: 'Spam check failed, please try again' })
 
   const booking = validateBooking(body ?? {})
+  const contentful = {
+    spaceId: config.contentfulSpaceId,
+    environmentId: config.contentfulEnvironmentId,
+    cmaToken: config.contentfulCmaAccessToken,
+  }
+  const onePerSlot = booking.timeRules.onePerSlot === true
+  const slotTaken = (): Error =>
+    createError({
+      statusCode: 409,
+      statusMessage: `Sorry, ${formatSlotTime(booking.localDateTime.slice(11, 16))} on that day has just been booked. Please choose another time.`,
+    })
 
   try {
+    // Catches bookings staff added by hand in Contentful, which don't use the slot ID
+    if (onePerSlot) {
+      const slotEndIso = new Date(new Date(booking.dateTimeIso).getTime() + 60_000).toISOString()
+      const clashes = await findBookedDateTimes(
+        contentful,
+        booking.location.contentfulId,
+        beenAndBrewedContentfulLabels,
+        booking.dateTimeIso,
+        slotEndIso
+      )
+      if (clashes.length) throw slotTaken()
+    }
+
     await createTableBookingEntry(
-      {
-        spaceId: config.contentfulSpaceId,
-        environmentId: config.contentfulEnvironmentId,
-        cmaToken: config.contentfulCmaAccessToken,
-      },
+      contentful,
       {
         ...booking,
         bookingTypeLabel: booking.bookingType.label,
-        hasGiftCard: booking.bookingType.key === 'afternoon-tea' ? booking.hasGiftCard : null,
+        hasGiftCard: booking.bookingType.key === 'been-and-brewed' ? booking.hasGiftCard : null,
         locationId: booking.location.contentfulId,
-      }
+      },
+      onePerSlot
+        ? (attempt: number): string =>
+            slotEntryId(
+              booking.bookingType.key,
+              booking.location.key,
+              booking.localDateTime,
+              attempt
+            )
+        : undefined
     )
   } catch (error) {
+    if (error instanceof SlotTakenError) throw slotTaken()
+    if ((error as { statusCode?: number }).statusCode === 409) throw error
     console.error('[table-booking] Contentful entry failed', error)
     throw createError({
       statusCode: 502,

@@ -2,7 +2,7 @@ import type { TransactionalEmail } from '~~/server/utils/brevo'
 
 export interface BookingEmailData {
   bookingTypeLabel: string
-  isAfternoonTea: boolean
+  isBeenAndBrewed: boolean
   hasGiftCard: boolean
   name: string
   email: string
@@ -25,7 +25,7 @@ const detailRows = (booking: BookingEmailData, includeContact: boolean): DetailR
     { label: 'Date & time', value: booking.when },
     { label: 'Number of people', value: String(booking.people) },
   ]
-  if (booking.isAfternoonTea) {
+  if (booking.isBeenAndBrewed) {
     rows.push({ label: 'Gift card', value: booking.hasGiftCard ? 'Yes' : 'No' })
   }
   if (includeContact) {
@@ -62,7 +62,7 @@ export const customerConfirmationEmail = (
   const rows = detailRows(booking, false)
   const firstName = booking.name.split(' ')[0] ?? booking.name
   const greeting = `Hi ${firstName},`
-  const what = booking.isAfternoonTea ? booking.bookingTypeLabel : 'a table'
+  const what = booking.isBeenAndBrewed ? booking.bookingTypeLabel : 'a table'
   const intro = `Thanks for booking ${what} at Been Coffee ${booking.locationName}. Here are your booking details:`
   const outro =
     "If anything changes or you need to cancel, just reply to this email and we'll sort it out.\n\nSee you soon,\nBeen Coffee"
@@ -73,7 +73,7 @@ export const customerConfirmationEmail = (
     ...(teamEmail && {
       replyTo: { email: teamEmail, name: `Been Coffee ${booking.locationName}` },
     }),
-    subject: `Your ${booking.isAfternoonTea ? booking.bookingTypeLabel : 'table'} booking at Been Coffee ${booking.locationName}`,
+    subject: `Your ${booking.isBeenAndBrewed ? booking.bookingTypeLabel : 'table'} booking at Been Coffee ${booking.locationName}`,
     htmlContent: wrapHtml(
       `<p>${escapeHtml(greeting)}</p><p>${escapeHtml(intro)}</p>`,
       rows,
@@ -88,14 +88,14 @@ export const teamNotificationEmail = (
   teamEmail: string
 ): TransactionalEmail => {
   const rows = detailRows(booking, true)
-  const kind = booking.isAfternoonTea ? booking.bookingTypeLabel : 'table'
+  const kind = booking.isBeenAndBrewed ? booking.bookingTypeLabel : 'table'
   const intro = `A new ${kind} booking has come in through the website for ${booking.locationName}. It's already in the staff dashboard.`
   const outro = 'Reply to this email to contact the customer.'
 
   return {
     to: [{ email: teamEmail }],
     replyTo: { email: booking.email, name: booking.name },
-    subject: `New ${booking.isAfternoonTea ? 'Afternoon Tea' : 'table'} booking: ${booking.name}, ${booking.people} people, ${booking.when}`,
+    subject: `New ${booking.isBeenAndBrewed ? booking.bookingTypeLabel : 'table'} booking: ${booking.name}, ${booking.people} people, ${booking.when}`,
     htmlContent: wrapHtml(`<p>${escapeHtml(intro)}</p>`, rows, `<p>${escapeHtml(outro)}</p>`),
     textContent: `${intro}\n\n${rowsToText(rows)}\n\n${outro}`,
   }
