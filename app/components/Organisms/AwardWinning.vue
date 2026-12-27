@@ -109,6 +109,10 @@ const awardColumns: AwardColumn[] = [
         logoUrl: '/media/logos/good-food.jpg',
         details: [
           {
+            year: '2026',
+            details: [{ title: 'Good Food Award Gold Seal' }],
+          },
+          {
             year: '2025',
             details: [{ title: 'Good Food Award Gold Seal' }],
           },
@@ -142,6 +146,10 @@ const awardColumns: AwardColumn[] = [
       {
         logoUrl: '/media/logos/rg.png',
         details: [
+          {
+            year: '2026',
+            details: [{ title: 'Best Coffeehouse in Derby' }],
+          },
           {
             year: '2023',
             details: [{ title: 'Best Cafe in Derby' }],
