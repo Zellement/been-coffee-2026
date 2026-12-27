@@ -143,6 +143,10 @@ const awardColumns: AwardColumn[] = [
         logoUrl: '/media/logos/rg.png',
         details: [
           {
+            year: '2026',
+            details: [{ title: 'Best Coffeehouse in Derby' }],
+          },
+          {
             year: '2023',
             details: [{ title: 'Best Cafe in Derby' }],
           },
