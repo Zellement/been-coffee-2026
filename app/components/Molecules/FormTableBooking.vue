@@ -49,33 +49,24 @@
         />
       </UFormField>
       <template v-if="hasSlots">
-        <UFormField label="Date *" name="slotDate" :help="dateTimeHelp">
-          <UInput v-model="slotDate" class="w-full" type="date" :min="minDateTime.slice(0, 10)" />
+        <UFormField label="Date *" name="slotDate" :help="dateTimeHelp" :error="slotDateMessage">
+          <UInput
+            v-model="slotDate"
+            class="w-full"
+            type="date"
+            :min="minDateTime.slice(0, 10)"
+            :loading="slotsLoading"
+          />
         </UFormField>
-        <UFormField v-if="slotDate" name="dateTime">
-          <p v-if="slotsLoading" class="text-sm">Checking availability…</p>
-          <p v-else-if="slotsError" class="text-sm text-red-700">{{ slotsError }}</p>
-          <p v-else-if="!slotsOpen" class="text-sm">
-            {{ selectedType.label }} isn't available on that day. Please choose another date.
-          </p>
-          <template v-else>
-            <URadioGroup
-              v-model="slotTime"
-              legend="Time *"
-              orientation="horizontal"
-              :items="slotItems"
-            />
-            <p v-if="!hasFreeSlot" class="mt-1 text-sm">
-              Both times are booked that day. Please choose another date.
-            </p>
-          </template>
+        <UFormField v-if="showTimes" label="Time *" name="dateTime">
+          <URadioGroup v-model="slotTime" orientation="horizontal" :items="slotItems" />
         </UFormField>
       </template>
       <UFormField v-else label="Date &amp; time *" name="dateTime" :help="dateTimeHelp">
         <UInput v-model="state.dateTime" class="w-full" type="datetime-local" :min="minDateTime" />
       </UFormField>
       <UFormField v-if="isBeenAndBrewed" name="hasGiftCard">
-        <UCheckbox v-model="state.hasGiftCard" label="I have a Been & Brewed gift card" />
+        <UCheckbox v-model="state.hasGiftCard" label="I have a Been & Brewed gift card" required />
       </UFormField>
       <UFormField label="Number of people *" name="people">
         <UInput
@@ -232,6 +223,8 @@ const slots: Ref<SlotAvailability[]> = ref([])
 const slotsOpen: Ref<boolean> = ref(true)
 const slotsLoading: Ref<boolean> = ref(false)
 const slotsError: Ref<string> = ref('')
+/** The date the current slots are for; empty until a check has finished */
+const slotsCheckedFor: Ref<string> = ref('')
 
 const slotItems = computed((): SlotItem[] =>
   slots.value.map(
@@ -250,6 +243,7 @@ const loadSlots = async (): Promise<void> => {
   slotTime.value = ''
   slots.value = []
   slotsError.value = ''
+  slotsCheckedFor.value = ''
   if (!hasSlots.value || !slotDate.value) return
 
   const date = slotDate.value
@@ -262,11 +256,34 @@ const loadSlots = async (): Promise<void> => {
     slotsOpen.value = response.open
     slots.value = response.slots
   } catch {
+    if (date !== slotDate.value) return
     slotsError.value = 'Sorry, we could not check availability. Please try again.'
   } finally {
-    slotsLoading.value = false
+    // A newer date may be loading; leave its spinner alone
+    if (date === slotDate.value) {
+      slotsCheckedFor.value = date
+      slotsLoading.value = false
+    }
   }
 }
+
+const slotsChecked = computed(
+  (): boolean => Boolean(slotDate.value) && slotsCheckedFor.value === slotDate.value
+)
+
+/** Shown under the date once the check has finished and no time can be picked */
+const slotDateMessage = computed((): string | undefined => {
+  if (!slotsChecked.value) return undefined
+  if (slotsError.value) return slotsError.value
+  if (!slotsOpen.value) {
+    return `${selectedType.value.label} isn't available on that day. Please choose another date.`
+  }
+  if (!hasFreeSlot.value) return 'No times are available that day. Please choose another date.'
+  return undefined
+})
+
+/** Times only appear once the check has finished and at least one is free */
+const showTimes = computed((): boolean => slotsChecked.value && !slotDateMessage.value)
 
 watch([slotDate, (): BookingTypeKey => state.bookingType], loadSlots)
 
@@ -280,9 +297,11 @@ const dateTimeHelp = computed((): string | undefined => {
   const parts: string[] = []
   const days = bookableDaysLabel(rules)
   if (days) parts.push(`Available ${days}.`)
-  if (rules.slots) parts.push(`Times: ${rules.slots.map(formatSlotTime).join(' or ')}.`)
   if (rules.earliestTime) parts.push(`Available from ${rules.earliestTime}.`)
   if (rules.latestTime) parts.push(`Last booking ${rules.latestTime}.`)
+  if (rules.bookByDayBefore) {
+    parts.push(`Please book by ${formatSlotTime(rules.bookByDayBefore)} the day before.`)
+  }
   if (rules.minHoursAhead) {
     parts.push(`Please book at least ${rules.minHoursAhead} hours in advance.`)
   }
@@ -292,6 +311,11 @@ const dateTimeHelp = computed((): string | undefined => {
 const validate = (s: BookingFormState): FormError[] => {
   const errors: FormError[] = []
   const people = Number(s.people)
+  if (isBeenAndBrewed.value && !s.hasGiftCard)
+    errors.push({
+      name: 'hasGiftCard',
+      message: 'A Been & Brewed gift card is needed to book',
+    })
   if (!s.name.trim()) errors.push({ name: 'name', message: 'Name is required' })
   if (!s.email.trim()) errors.push({ name: 'email', message: 'Email is required' })
   else if (!emailPattern.test(s.email.trim()))

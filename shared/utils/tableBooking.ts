@@ -15,6 +15,8 @@ export interface BookingTimeRules {
   /** Latest start time of day, London "HH:mm" */
   latestTime?: string
   minHoursAhead?: number
+  /** Must be booked before this London "HH:mm" on the day before */
+  bookByDayBefore?: string
   /** Fixed start times, London "HH:mm". When set, these are the only times that can be booked. */
   slots?: string[]
   /** Days of the week it runs, 0 = Sunday to 6 = Saturday. Leave out for every day. */
@@ -59,8 +61,6 @@ export const bookingLocations: Record<BookingLocationKey, BookingLocation> = {
   },
 }
 
-const BEEN_AND_BREWED_SLOTS: string[] = ['13:30', '14:30']
-
 export const bookingTypes: Record<BookingTypeKey, BookingType> = {
   table: {
     key: 'table',
@@ -75,12 +75,15 @@ export const bookingTypes: Record<BookingTypeKey, BookingType> = {
     label: 'Been & Brewed',
     availability: {
       willington: {
-        slots: BEEN_AND_BREWED_SLOTS,
-        days: [1, 2, 3, 4],
-        minHoursAhead: 24,
+        slots: ['14:30'],
+        bookByDayBefore: '15:30',
         onePerSlot: true,
       },
-      'long-eaton': { slots: BEEN_AND_BREWED_SLOTS, minHoursAhead: 24, onePerSlot: true },
+      'long-eaton': {
+        slots: ['13:30', '14:30'],
+        bookByDayBefore: '15:30',
+        onePerSlot: true,
+      },
     },
   },
 }
@@ -131,6 +134,47 @@ export const formatSlotTime = (time: string): string => {
   const suffix = hours >= 12 ? 'pm' : 'am'
   const hour12 = hours % 12 || 12
   return minutes ? `${hour12}:${String(minutes).padStart(2, '0')}${suffix}` : `${hour12}${suffix}`
+}
+
+/** London wall-clock "YYYY-MM-DDTHH:mm" for an epoch time; works in the browser and on the server */
+export const londonLocalAt = (ms: number): string => {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/London',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(ms))
+  const part = (type: Intl.DateTimeFormatPartTypes): string =>
+    parts.find((p: Intl.DateTimeFormatPart): boolean => p.type === type)?.value ?? ''
+  return `${part('year')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}`
+}
+
+/** "2026-12-24..." -> "2026-12-23" */
+const dayBefore = (local: string): string => {
+  const [year = 0, month = 1, day = 1] = local.slice(0, 10).split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day - 1)).toISOString().slice(0, 10)
+}
+
+/**
+ * The London "YYYY-MM-DDTHH:mm" a booking must be made before: the rules' bookByDayBefore time
+ * on the day before. Null when the rules have no day-before cut-off.
+ */
+export const bookingCutoff = (rules: BookingTimeRules, local: string): string | null =>
+  rules.bookByDayBefore ? `${dayBefore(local)}T${rules.bookByDayBefore}` : null
+
+/** "2027-01-08T15:30" -> "3:30pm on Friday 8 January" */
+export const formatCutoff = (cutoff: string): string => {
+  const [year = 0, month = 1, day = 1] = cutoff.slice(0, 10).split('-').map(Number)
+  const date = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'UTC',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date(Date.UTC(year, month - 1, day)))
+  return `${formatSlotTime(cutoff.slice(11, 16))} on ${date}`
 }
 
 /** Day of the week (0 = Sunday) for a London "YYYY-MM-DD..." value */
@@ -197,6 +241,10 @@ export const bookingTypeTimeError = (
   }
   if (rules.latestTime && time > rules.latestTime) {
     return `The latest start time for ${type.label} is ${rules.latestTime}`
+  }
+  const cutoff = bookingCutoff(rules, local)
+  if (cutoff && londonLocalAt(nowMs) >= cutoff) {
+    return `${type.label} for that day had to be booked by ${formatCutoff(cutoff)}`
   }
   if (rules.minHoursAhead && bookingTimeMs < nowMs + rules.minHoursAhead * HOUR_MS) {
     return `${type.label} must be booked at least ${rules.minHoursAhead} hours in advance`
