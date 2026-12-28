@@ -65,6 +65,9 @@ const validateBooking = (body: Partial<TableBookingPayload>): ValidBooking => {
   }
   const timeError = bookingTypeTimeError(bookingType, timeRules, localDateTime, bookingTime, now)
   if (timeError) throw badRequest(timeError)
+  if (bookingType.key === 'been-and-brewed' && body.hasGiftCard !== true) {
+    throw badRequest('A Been & Brewed gift card is needed to book')
+  }
 
   return {
     bookingType,
